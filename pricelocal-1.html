@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PriceLocal – Smart Local Job Pricing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg2: #111827;
+      --surface: #1a2234;
+      --surface2: #243044;
+      --surface3: #2d3a52;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.18), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(139, 92, 246, 0.1), transparent);
+    }
+
+    .container { 
+      max-width: 760px; 
+      margin: 0 auto; 
+      padding: 20px 16px 100px; 
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      text-align: center;
+      padding: 40px 0 28px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .logo-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+    }
+    header h1 span {
+      color: #a5b4fc;
+    }
+    header .tagline {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 1rem;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ===== MODE TOGGLE ===== */
+    .mode-toggle {
+      display: flex;
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 5px;
+      margin: 0 auto 32px;
+      width: fit-content;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .mode-btn {
+      padding: 11px 26px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: white;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+      animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .card .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    /* ===== NICHE GRID ===== */
+    .niche-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .niche-btn {
+      padding: 18px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .niche-btn:hover { 
+      border-color: #6366f1; 
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.15);
+    }
+    .niche-btn.selected {
+      background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+      border-color: #818cf8;
+      color: #c7d2fe;
+      box-shadow: 0 0 0 1px #818cf8;
+    }
+    .niche-btn.featured {
+      border-color: #a855f7;
+      position: relative;
+    }
+    .niche-btn.featured::after {
+      content: "Focus";
+      position: absolute;
+      top: -7px;
+      right: -4px;
+      background: #7c3aed;
+      color: white;
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .niche-btn.featured.selected {
+      background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.12));
+      border-color: #c084fc;
+      color: #e9d5ff;
+    }
+    .niche-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .niche-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.01em;
+    }
+    select, input, textarea {
+      width: 100%;
+      padding: 13px 15px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .row { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 14px; 
+    }
+    @media (max-width: 520px) { 
+      .row { grid-template-columns: 1fr; } 
+      .niche-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 28px;
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      font-family: inherit;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .btn:hover { 
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .btn-secondary:hover { 
+      background: var(--surface3); 
+      box-shadow: none;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-group .btn { flex: 1; min-width: 140px; }
+
+    .hidden { display: none !important; }
+
+    /* ===== RESULTS ===== */
+    .results-hero {
+      text-align: center;
+      padding: 12px 8px 8px;
+    }
+    .results-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.03em;
+    }
+    .results-range {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .results-main {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .results-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .pulse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px auto 8px;
+      padding: 10px 18px;
+      background: var(--surface2);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      width: fit-content;
+      border: 1px solid var(--border);
+    }
+    .pulse-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .pulse-dot.high { 
+      background: var(--warning); 
+      box-shadow: 0 0 8px var(--warning);
+    }
+    .pulse-dot.low { 
+      background: #64748b; 
+      box-shadow: none;
+    }
+
+    .explain-box {
+      background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.06));
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+    .explain-box strong { color: var(--text); }
+
+    .factors-card {
+      margin-top: 22px;
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .factors-card h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .factor {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .factor:last-child { border-bottom: none; }
+    .factor span:last-child { 
+      color: #c4b5fd; 
+      font-weight: 500;
+    }
+
+    /* Quote checker */
+    .quote-check {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .quote-check h3 {
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .quote-row {
+      display: flex;
+      gap: 10px;
+    }
+    .quote-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .quote-row button {
+      width: auto;
+      padding: 13px 20px;
+      white-space: nowrap;
+    }
+    .quote-result {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+    .quote-result.show { display: block; }
+    .quote-result.good { background: var(--success-bg); color: var(--success); }
+    .quote-result.high { background: rgba(245,158,11,0.12); color: var(--warning); }
+    .quote-result.low { background: rgba(239,68,68,0.12); color: #f87171; }
+
+    /* Tips */
+    .tips {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .tips strong { color: #a5b4fc; }
+
+    /* Steps */
+    .step-indicator {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .step {
+      width: 28px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .step.active { 
+      background: linear-gradient(90deg, #6366f1, #a855f7); 
+    }
+
+    /* Pro badge */
+    .pro-only {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      background: rgba(139,92,246,0.15);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 16px 20px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    footer a { color: #a5b4fc; text-decoration: none; }
+
+    /* ===== FIND PROS ===== */
+    .provider-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .provider-card:hover {
+      border-color: #6366f1;
+    }
+    .provider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .provider-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .provider-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .provider-price {
+      font-weight: 700;
+      color: #34d399;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    .provider-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .provider-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(99,102,241,0.15);
+      color: #a5b4fc;
+    }
+    .provider-bio {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .provider-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .provider-actions .btn {
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      width: auto;
+      flex: 1;
+    }
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .search-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 520px) {
+      .search-filters { grid-template-columns: 1fr; }
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state p { margin-top: 8px; font-size: 0.9rem; }
+
+    /* ===== PRO PROFILE ===== */
+    .profile-section {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .profile-section h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: #6366f1; color: #c7d2fe; }
+    .chip.selected {
+      background: rgba(99,102,241,0.2);
+      border-color: #818cf8;
+      color: #c7d2fe;
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .portfolio-slot {
+      aspect-ratio: 1;
+      background: var(--surface2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .portfolio-slot:hover { border-color: #6366f1; }
+    .portfolio-slot.filled {
+      border-style: solid;
+      background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1));
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+    .profile-preview {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .preview-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .preview-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: white;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .status-open { background: rgba(16,185,129,0.15); color: #34d399; }
+    .status-waitlist { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .status-closed { background: rgba(100,116,139,0.2); color: #94a3b8; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      background: var(--surface3);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: none;
+    }
+    .switch.on { background: #6366f1; }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* ===== DYNAMIC BACKGROUND ===== */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container, footer { position: relative; z-index: 1; }
+    .card {
+      background: rgba(26, 34, 52, 0.84);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    /* ===== UNIFORM LAYOUT ===== */
+    .mode-toggle { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 460px; }
+    .mode-btn { padding: 11px 8px; text-align: center; white-space: nowrap; }
+
+    .niche-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .niche-btn { min-height: 96px; justify-content: center; padding: 16px 10px; line-height: 1.25; }
+
+    .row, .search-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 0; }
+
+    input, select { height: 48px; }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
+    select {
+      -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center;
+    }
+
+    .btn-group { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-group .btn { flex: 1 1 160px; }
+    .quote-row .btn { height: 48px; padding: 0 22px; }
+
+    .hint { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
+    .pro-box {
+      margin: 6px 0 18px; padding: 18px;
+      background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); border-radius: 12px;
+    }
+    .pro-box select:last-of-type { margin-bottom: 0; }
+
+    @media (max-width: 520px) {
+      .row, .search-filters { grid-template-columns: 1fr; }
+      .niche-grid { grid-template-columns: repeat(2, 1fr); }
+      .niche-btn[data-niche="other"] { grid-column: 1 / -1; }
+      .mode-btn { font-size: 0.85rem; }
+      .card { padding: 24px 18px; }
+    }
+
+    /* ===== LIVE MARKET CHECK ===== */
+    .live-box { margin-top: 22px; padding: 16px 18px; background: rgba(20,184,166,0.08); border: 1px solid rgba(20,184,166,0.25); border-radius: 12px; }
+    .live-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .live-head p, .live-note { font-size: 0.85rem; color: var(--text-muted); }
+    .live-head .btn { width: auto; padding: 10px 18px; font-size: 0.88rem; }
+    .live-result { margin-top: 14px; }
+    .live-price { font-size: 1.6rem; font-weight: 800; color: #5eead4; letter-spacing: -0.02em; }
+    .live-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-left: 8px; background: rgba(20,184,166,0.18); color: #5eead4; vertical-align: middle; }
+    .live-pill.low { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .live-result ul { margin: 8px 0 0 18px; font-size: 0.82rem; color: var(--text-muted); }
+    .live-result a { color: #a5b4fc; word-break: break-word; }
+    .live-result .live-line { font-size: 0.9rem; margin-top: 6px; }
+
+    /* ===== CANADA / FEATURE ENHANCEMENTS ===== */
+    .lang-toggle {
+      position: absolute; top: 16px; right: 16px;
+      display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; z-index: 10;
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 0.75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      cursor: pointer; font-family: inherit;
+    }
+    .lang-btn.active { background: linear-gradient(135deg,#6366f1,#7c3aed); color: #fff; }
+    .canada-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; color: #a5b4fc;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25);
+      padding: 4px 10px; border-radius: 999px; margin-top: 10px;
+    }
+    .intent-box {
+      margin: 8px 0 18px; padding: 16px 18px;
+      background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.22);
+      border-radius: 12px;
+    }
+    .intent-box h4 { font-size: 0.88rem; margin-bottom: 10px; color: #6ee7b7; }
+    .photo-upload {
+      border: 1px dashed var(--border); border-radius: 10px; padding: 18px;
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      cursor: pointer; transition: border-color .15s; margin-bottom: 14px;
+    }
+    .photo-upload:hover, .photo-upload.has-file { border-color: #6366f1; color: #a5b4fc; }
+    .credential-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(16,185,129,0.15); color: #34d399; margin-right: 4px;
+    }
+    .credential-badge.warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .exclusivity-box {
+      margin: 14px 0; padding: 14px 16px;
+      background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.22);
+      border-radius: 12px; font-size: 0.88rem;
+    }
+    .tax-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+    .verify-step {
+      margin-top: 16px; padding: 14px; background: var(--surface2);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .gap-pill {
+      display: inline-block; font-size: 0.68rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+      background: rgba(99,102,241,0.2); color: #a5b4fc; vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="lang-toggle" aria-label="Language">
+      <button type="button" class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
+      <button type="button" class="lang-btn" id="lang-fr" onclick="setLang('fr')">FR</button>
+    </div>
+    <header>
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="url(#lg)"/>
+            <path d="M20 10.5c-4.5 0-8.2 3.2-8.2 7.6 0 5.7 8.2 11.4 8.2 11.4s8.2-5.7 8.2-11.4c0-4.4-3.7-7.6-8.2-7.6z" stroke="#fff" stroke-width="1.8" fill="none"/>
+            <circle cx="20" cy="18" r="2.6" fill="#fff"/>
+            <defs>
+              <linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1>Price<span>Local</span></h1>
+      </div>
+      <p class="tagline" data-i18n="tagline">Location-based pricing so pros stay competitive and customers know what’s fair.</p>
+      <div class="canada-badge">🇨🇦 Built for Canadian markets</div>
+    </header>
+
+    <!-- Mode Toggle -->
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="consumer" onclick="setMode('consumer')">Consumer</button>
+      <button class="mode-btn" data-mode="pro" onclick="setMode('pro')">Pro / Business</button>
+      <button class="mode-btn" data-mode="find" onclick="setMode('find')">Find Pros</button>
+    </div>
+
+    <!-- STEP 1: Niche Selection -->
+    <div id="step-niche" class="card">
+      <h2>What are you pricing?</h2>
+      <p class="subtitle">Select a service to get a local estimate.</p>
+      <div class="niche-grid" id="niche-grid">
+        <button class="niche-btn featured" data-niche="tattoo" onclick="selectNiche('tattoo')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L9 8l-6 1 4.5 4.5L6 20l6-3.5L18 20l-1.5-6.5L21 9l-6-1z"/></svg>
+          </span>
+          Tattoo
+        </button>
+        <button class="niche-btn" data-niche="painting" onclick="selectNiche('painting')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 4V3c0-.6-.4-1-1-1H7c-.6 0-1 .4-1 1v1"/><path d="M18 4H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V4z"/><path d="M10 18v3M14 18v3M9 22h6"/></svg>
+          </span>
+          Painting
+        </button>
+        <button class="niche-btn" data-niche="cleaning" onclick="selectNiche('cleaning')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 22h18M5 22V10l7-7 7 7v12"/><path d="M9 22v-6h6v6"/></svg>
+          </span>
+          House Cleaning
+        </button>
+        <button class="niche-btn" data-niche="lawn" onclick="selectNiche('lawn')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22c-4 0-7-2.5-7-6 0-4 3-7 7-10 4 3 7 6 7 10 0 3.5-3 6-7 6z"/><path d="M12 6v4"/></svg>
+          </span>
+          Lawn Care
+        </button>
+        <button class="niche-btn" data-niche="handyman" onclick="selectNiche('handyman')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.1-3.1a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.1 3.1z"/></svg>
+          </span>
+          Handyman
+        </button>
+        <button class="niche-btn" data-niche="pressure" onclick="selectNiche('pressure')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2v6M12 18v4M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg>
+          </span>
+          Pressure Wash
+        </button>
+        <button class="niche-btn" data-niche="detailing" onclick="selectNiche('detailing')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M5 17h14v2H5z"/><path d="M3 9l2-4h14l2 4"/><path d="M3 9h18v5H3z"/><circle cx="7.5" cy="14" r="1.5"/><circle cx="16.5" cy="14" r="1.5"/></svg>
+          </span>
+          Car Detailing
+        </button>
+        <button class="niche-btn" data-niche="photo" onclick="selectNiche('photo')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          Photography
+        </button>
+        <button class="niche-btn" data-niche="other" onclick="selectNiche('other')">
+          <span class="niche-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          Other / Custom
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Form -->
+    <div id="step-form" class="card hidden">
+      <div class="step-indicator">
+        <div class="step active"></div>
+        <div class="step active"></div>
+        <div class="step"></div>
+      </div>
+      <h2 id="form-title">Job Details</h2>
+      <p class="subtitle" id="form-subtitle">Answer a few questions for a tailored estimate.</p>
+      <div id="form-fields"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="calculate()">Get Estimate</button>
+        <button class="btn btn-secondary" onclick="goBackToNiche()">Back</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Results -->
+    <div id="step-results" class="card hidden">
+      <div class="step-indicator">
+        <div class="step active"></div>
+        <div class="step active"></div>
+        <div class="step active"></div>
+      </div>
+
+      <div class="results-hero">
+        <div class="results-badge" id="result-badge">ESTIMATE READY</div>
+        <div class="results-range" id="result-range">Typical range</div>
+        <div class="results-main" id="result-main">$0</div>
+        <div class="results-label" id="result-label">Recommended competitive price</div>
+        
+        <div class="pulse-bar">
+          <span class="pulse-dot" id="pulse-dot"></span>
+          <span id="pulse-text">Local demand: Average</span>
+        </div>
+      </div>
+
+      <div class="explain-box" id="result-explain"></div>
+
+      <div class="factors-card" id="result-factors"></div>
+
+      <div class="live-box" id="live-section">
+        <div class="live-head">
+          <div><strong>Live market check</strong><p>Searches current web prices for your area</p></div>
+          <button class="btn btn-secondary" id="btn-live" onclick="checkLive()">Check live prices</button>
+        </div>
+        <div class="live-result" id="live-result"></div>
+      </div>
+
+      <!-- High-intent + exclusivity (Consumer) -->
+      <div class="exclusivity-box" id="exclusivity-section">
+        <strong>Lead exclusivity <span class="gap-pill">Gap #2</span></strong>
+        <p style="margin:8px 0 10px;color:var(--text-muted);font-size:0.85rem;">Unlike most Canadian lead sites that sell the same job to 4–6 pros, you choose who hears about this job.</p>
+        <label style="margin-bottom:6px;">Max pros who can contact you</label>
+        <select id="lead-cap">
+          <option value="1">1 pro only (exclusive)</option>
+          <option value="2" selected>Up to 2 pros</option>
+          <option value="3">Up to 3 pros</option>
+        </select>
+        <div class="verify-step" id="intent-verify">
+          <strong style="font-size:0.88rem;">High-intent check <span class="gap-pill">Gap #3</span></strong>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:6px 0 10px;">Pros only pay for serious jobs. Confirm a couple of details before we match you.</p>
+          <label>Project timeline</label>
+          <select id="intent-timeline">
+            <option value="asap">ASAP / this week</option>
+            <option value="2w" selected>Within 2 weeks</option>
+            <option value="month">Within a month</option>
+            <option value="flexible">Flexible / exploring</option>
+          </select>
+          <label>Phone verification (demo)</label>
+          <div class="quote-row" style="margin-bottom:10px;">
+            <input type="tel" id="intent-phone" placeholder="+1 (416) 555-0123" style="margin-bottom:0;">
+            <button type="button" class="btn btn-secondary" style="width:auto;padding:0 16px;height:48px;" onclick="demoVerifyPhone()">Verify</button>
+          </div>
+          <div id="intent-verified" class="hidden" style="font-size:0.85rem;color:#34d399;margin-bottom:8px;">✓ Phone verified (demo)</div>
+          <div class="photo-upload" id="photo-upload" onclick="demoPhotoUpload()">
+            <span id="photo-label">📷 Add a photo of the space / job (optional but helps pros quote accurately)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote fairness checker (Consumer) -->
+      <div class="quote-check" id="quote-check-section">
+        <h3>Got a quote already?</h3>
+        <div class="quote-row">
+          <input type="number" id="quote-input" placeholder="Enter the quote amount ($)" min="0">
+          <button class="btn" style="width:auto;" onclick="checkQuote()">Check</button>
+        </div>
+        <div class="quote-result" id="quote-result"></div>
+      </div>
+
+      <div class="tips" id="result-tips"></div>
+
+      <div class="btn-group">
+        <button class="btn" id="btn-find-pros" onclick="goToFindPros()">Find Pros in This Range</button>
+        <button class="btn btn-secondary" onclick="resetAll()">New Estimate</button>
+      </div>
+    </div>
+
+    <!-- FIND PROS -->
+    <div id="step-find" class="card hidden">
+      <h2>Find professionals</h2>
+      <p class="subtitle">Search by service, location, and budget.</p>
+
+      <div class="search-filters">
+        <div>
+          <label>Service</label>
+          <select id="find-niche" onchange="toggleOtherFields()">
+            <option value="tattoo">Tattoo</option>
+            <option value="painting">Painting</option>
+            <option value="cleaning">House Cleaning</option>
+            <option value="lawn">Lawn Care</option>
+            <option value="handyman">Handyman</option>
+            <option value="pressure">Pressure Washing</option>
+            <option value="detailing">Car Detailing</option>
+            <option value="photo">Photography</option>
+            <option value="other">Other / Custom</option>
+          </select>
+        </div>
+        <div>
+          <label>Location</label>
+          <input type="text" id="find-location" placeholder="City or postal code (e.g. Vaughan, L4K)">
+        </div>
+      </div>
+      <div id="find-other-wrap" class="hidden">
+        <label>What service are you looking for?</label>
+        <input type="text" id="find-other" placeholder="e.g. Dog grooming, piano lessons (blank = show all)">
+      </div>
+      <div class="row">
+        <div>
+          <label>Min budget ($)</label>
+          <input type="number" id="find-min" placeholder="0" min="0">
+        </div>
+        <div>
+          <label>Max budget ($)</label>
+          <input type="number" id="find-max" placeholder="Any" min="0">
+        </div>
+      </div>
+      <button class="btn" onclick="searchPros()">Search</button>
+
+      <div id="find-results" style="margin-top:24px;"></div>
+    </div>
+
+    <!-- PRO PROFILE BUILDER -->
+    <div id="step-profile" class="card hidden">
+      <h2>Your professional profile</h2>
+      <p class="subtitle">Build a profile customers will see when they search. Save to preview and appear in Find Pros.</p>
+
+      <div class="profile-section">
+        <h3>Basics</h3>
+        <label>Business or artist name</label>
+        <input type="text" id="pf-name" placeholder="e.g. Northside Tattoo or Alex Rivera">
+        <label>Tagline</label>
+        <input type="text" id="pf-tagline" placeholder="Short line that describes what you do best">
+        <label>About / Bio</label>
+        <textarea id="pf-bio" rows="3" placeholder="Tell clients about your experience, style, and approach..."></textarea>
+        <label>Services you offer</label>
+        <p class="hint">Select all that apply — you will appear in Find Pros for each one</p>
+        <div class="chip-grid" id="pf-services">
+          <button type="button" class="chip" data-service="tattoo" onclick="this.classList.toggle('selected')">Tattoo</button>
+          <button type="button" class="chip" data-service="painting" onclick="this.classList.toggle('selected')">Painting</button>
+          <button type="button" class="chip" data-service="cleaning" onclick="this.classList.toggle('selected')">House Cleaning</button>
+          <button type="button" class="chip" data-service="lawn" onclick="this.classList.toggle('selected')">Lawn Care</button>
+          <button type="button" class="chip" data-service="handyman" onclick="this.classList.toggle('selected')">Handyman</button>
+          <button type="button" class="chip" data-service="pressure" onclick="this.classList.toggle('selected')">Pressure Washing</button>
+          <button type="button" class="chip" data-service="detailing" onclick="this.classList.toggle('selected')">Car Detailing</button>
+          <button type="button" class="chip" data-service="photo" onclick="this.classList.toggle('selected')">Photography</button>
+          <button type="button" class="chip" data-service="other" onclick="this.classList.toggle('selected'); document.getElementById('pf-other-wrap').classList.toggle('hidden', !this.classList.contains('selected'))">Other / Custom</button>
+        </div>
+        <div id="pf-other-wrap" class="hidden" style="margin-top:12px;">
+          <label>Your custom service name</label>
+          <input type="text" id="pf-other" placeholder="e.g. Dog grooming, Piano lessons, Drywall repair">
+        </div>
+        <div class="row" style="margin-top:16px;">
+          <div>
+            <label>City / Base location</label>
+            <input type="text" id="pf-city" placeholder="Toronto, Montréal, Vancouver…">
+          </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Specialties & services</h3>
+        <p class="hint">Select from common options or add your own</p>
+        <div class="chip-grid" id="pf-specialties"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <input type="text" id="pf-custom-service" placeholder="Add custom service (e.g. Cover-ups, Bridal packages)" style="margin-bottom:0;flex:1;">
+          <button type="button" class="btn" style="width:auto;padding:12px 16px;" onclick="addCustomService()">Add</button>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Pricing</h3>
+        <div class="row">
+          <div>
+            <label>Starting / Min price ($)</label>
+            <input type="number" id="pf-price-min" placeholder="150" min="0">
+          </div>
+          <div>
+            <label>Typical max ($)</label>
+            <input type="number" id="pf-price-max" placeholder="600" min="0">
+          </div>
+        </div>
+        <label>Pricing notes (optional)</label>
+        <input type="text" id="pf-price-notes" placeholder="e.g. Hourly rate $180 · Minimum 2 hours · Design deposit required">
+      </div>
+
+      <div class="profile-section">
+        <h3>Availability & booking</h3>
+        <label>Current status</label>
+        <select id="pf-status">
+          <option value="open">Accepting new clients</option>
+          <option value="waitlist">Waitlist only</option>
+          <option value="closed">Books closed</option>
+        </select>
+        <div class="row">
+          <div>
+            <label>Typical response time</label>
+            <select id="pf-response">
+              <option>Within a few hours</option>
+              <option selected>Within 24 hours</option>
+              <option>1–2 days</option>
+              <option>3–5 days</option>
+            </select>
+          </div>
+          <div>
+            <label>Years of experience</label>
+            <select id="pf-years">
+              <option value="1">1–2 years</option>
+              <option value="3" selected>3–5 years</option>
+              <option value="6">6–10 years</option>
+              <option value="11">10+ years</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Portfolio</h3>
+        <p class="hint">Add up to 6 featured pieces (demo placeholders)</p>
+        <div class="portfolio-grid" id="pf-portfolio">
+          <div class="portfolio-slot" data-slot="0" onclick="togglePortfolioSlot(0)">+ Add work</div>
+          <div class="portfolio-slot" data-slot="1" onclick="togglePortfolioSlot(1)">+ Add work</div>
+          <div class="portfolio-slot" data-slot="2" onclick="togglePortfolioSlot(2)">+ Add work</div>
+          <div class="portfolio-slot" data-slot="3" onclick="togglePortfolioSlot(3)">+ Add work</div>
+          <div class="portfolio-slot" data-slot="4" onclick="togglePortfolioSlot(4)">+ Add work</div>
+          <div class="portfolio-slot" data-slot="5" onclick="togglePortfolioSlot(5)">+ Add work</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Canadian credentials & trust <span class="gap-pill">Gap #4</span></h3>
+        <p class="hint">Provincial licences, WSIB/WCB and liability insurance build trust on high-ticket jobs.</p>
+        <div class="toggle-row">
+          <span>Provincial trade licence / Red Seal</span>
+          <button type="button" class="switch" id="pf-licensed" onclick="toggleSwitch(this)"></button>
+        </div>
+        <div id="pf-license-wrap" class="hidden" style="margin:0 0 12px;">
+          <label>Licence / certification details</label>
+          <input type="text" id="pf-license-detail" placeholder="e.g. Skilled Trades Ontario · Red Seal Electrician">
+        </div>
+        <div class="toggle-row">
+          <span>Active WSIB / WCB coverage</span>
+          <button type="button" class="switch" id="pf-wsib" onclick="toggleSwitch(this)"></button>
+        </div>
+        <div class="toggle-row">
+          <span>Commercial liability insurance</span>
+          <button type="button" class="switch" id="pf-insured" onclick="toggleSwitch(this)"></button>
+        </div>
+        <div class="toggle-row">
+          <span>Background checked</span>
+          <button type="button" class="switch" id="pf-bgcheck" onclick="toggleSwitch(this)"></button>
+        </div>
+        <div class="toggle-row">
+          <span>Mobile / comes to client</span>
+          <button type="button" class="switch" id="pf-mobile" onclick="toggleSwitch(this)"></button>
+        </div>
+        <label style="margin-top:14px;">Languages spoken</label>
+        <input type="text" id="pf-languages" placeholder="English, French, Spanish...">
+        <label style="margin-top:10px;">Primary province of work</label>
+        <select id="pf-province">
+          <option value="">Select province…</option>
+          <option>Ontario</option>
+          <option>British Columbia</option>
+          <option>Alberta</option>
+          <option>Quebec</option>
+          <option>Manitoba</option>
+          <option>Saskatchewan</option>
+          <option>Nova Scotia</option>
+          <option>New Brunswick</option>
+          <option>Newfoundland and Labrador</option>
+          <option>PEI</option>
+          <option>Yukon / NWT / Nunavut</option>
+        </select>
+      </div>
+
+      <div class="profile-section">
+        <h3>Online presence</h3>
+        <label>Instagram</label>
+        <input type="text" id="pf-instagram" placeholder="@yourhandle">
+        <label>Website</label>
+        <input type="text" id="pf-website" placeholder="https://">
+        <label>Booking link (optional)</label>
+        <input type="text" id="pf-booking" placeholder="https://calendly.com/... or your booking page">
+      </div>
+
+      <div class="profile-section">
+        <h3>Policies (optional but recommended)</h3>
+        <label>Deposit / cancellation policy</label>
+        <textarea id="pf-policy" rows="2" placeholder="e.g. 30% deposit to book. 48h cancellation notice required."></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn" onclick="saveProfile()">Save & Preview Profile</button>
+        <button class="btn btn-secondary" onclick="setMode('pro')">Back to estimates</button>
+      </div>
+
+      <div id="profile-preview-wrap" class="hidden" style="margin-top:24px;">
+        <h3 style="font-size:0.95rem;margin-bottom:10px;color:var(--text-muted);">Public preview</h3>
+        <div class="profile-preview" id="profile-preview"></div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:12px;">Your profile is saved on this device and will appear in Find Pros results for your service and city.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    PriceLocal · Canada demo<br>Addresses the gaps most Canadian lead sites miss: local price transparency, exclusive leads, high-intent checks, credential verification, and bilingual/hyper-local support.<br>Anonymous job and price details (never names or contact info) are saved to improve local estimates.
+  </footer>
+
+  <script>
+    let mode = 'consumer';
+    let selectedNiche = null;
+    let lastMid = 0;
+    let lastLow = 0;
+    let lastHigh = 0;
+    let lastNiche = null;
+    let lastLocation = '';
+    let lastCustomName = '';
+    let lastJob = null, liveRange = null;
+
+    // ===== Backend: live prices + anonymous data collection =====
+    const API_BASE = '/api';   // same-origin when deployed (see pricelocal-deploy)
+    const canCall = window.location.protocol !== 'file:';
+    const sessionId = (() => { try { let v = sessionStorage.getItem('pl_sid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('pl_sid', v); } return v; } catch (e) { return 'anon'; } })();
+    const plain = t => String(t).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+
+    async function sendEvent(item) {
+      const r = await fetch(API_BASE + '/collect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item), keepalive: true });
+      if (r.status >= 500) throw new Error('server');
+    }
+    function queueEvent(item) {
+      try { const q = JSON.parse(localStorage.getItem('pl_queue') || '[]'); q.push(item); localStorage.setItem('pl_queue', JSON.stringify(q.slice(-200))); } catch (e) {}
+    }
+    function track(event, info) {
+      if (!canCall) return;
+      const item = { event, sessionId, ...info };
+      sendEvent(item).catch(() => queueEvent(item));
+    }
+    async function flushQueue() {
+      if (!canCall) return;
+      try {
+        const q = JSON.parse(localStorage.getItem('pl_queue') || '[]');
+        if (!q.length) return;
+        localStorage.removeItem('pl_queue');
+        for (const item of q) { try { await sendEvent(item); } catch (e) { queueEvent(item); } }
+      } catch (e) {}
+    }
+
+    function renderLive(d, built) {
+      const cur = d.currency === 'CAD' ? '$' : (d.currency || '') + ' ';
+      const f = n => cur + Number(n).toLocaleString();
+      const diff = built && built.mid ? Math.round((built.mid - d.mid) / d.mid * 100) : null;
+      const cmp = diff === null ? '' : `<div class="live-line">Built-in estimate is ${Math.abs(diff) < 3 ? 'about the same as' : Math.abs(diff) + '% ' + (diff > 0 ? 'above' : 'below')} the live market median.</div>`;
+      return `
+        <div class="live-price">${f(d.mid)}<span class="live-pill ${d.confidence === 'low' ? 'low' : ''}">${esc(d.confidence)} confidence</span></div>
+        <div class="live-line">Live range: ${f(d.low)} – ${f(d.high)}${d.basis ? ' · ' + esc(d.basis) : ''}${d.cached ? ' · from recent check' : ''}</div>
+        ${d.summary ? `<div class="live-line" style="color:var(--text-muted)">${esc(d.summary)}</div>` : ''}
+        ${cmp}
+        ${d.assumptions && d.assumptions.length ? `<ul>${d.assumptions.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+        ${d.sources && d.sources.length ? `<div class="live-line" style="margin-top:10px;font-size:0.8rem;color:var(--text-muted)">Sources</div><ul>${d.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`;
+    }
+
+    async function checkLive(auto) {
+      const job = lastJob; if (!job) return;
+      const btn = document.getElementById('btn-live'), out = document.getElementById('live-result');
+      btn.disabled = true; btn.textContent = 'Searching…';
+      out.innerHTML = '<div class="live-note">Searching current prices for your area. This can take 15–30 seconds…</div>';
+      try {
+        if (!canCall) throw new Error('offline');
+        const r = await fetch(API_BASE + '/estimate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...job, sessionId }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'failed');
+        if (job !== lastJob) return;
+        liveRange = { low: d.low, mid: d.mid, high: d.high };
+        out.innerHTML = renderLive(d, job.builtIn);
+        btn.textContent = 'Refresh';
+      } catch (e) {
+        if (job !== lastJob) return;
+        out.innerHTML = `<div class="live-note">Live prices aren’t available right now${auto ? '' : ', please try again shortly'}. The built-in estimate above still applies.</div>`;
+        btn.textContent = 'Check live prices';
+      }
+      btn.disabled = false;
+    }
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Sample providers (demo data)
+    const providers = [
+      // Tattoo + multi
+      { id:1, niche:'tattoo', services:['tattoo'], name:'Ink & Iron Studio', city:'Toronto', rating:4.9, reviews:128, priceMin:150, priceMax:450, tags:['Fine Line','Blackwork','Custom'], bio:'Specializes in fine line and blackwork. Clean private studio in the west end.', licensed:true, insured:true, wsib:true },
+      { id:2, niche:'tattoo', services:['tattoo'], name:'Northside Tattoo', city:'Toronto', rating:4.7, reviews:86, priceMin:200, priceMax:600, tags:['Realism','Color','Portraits'], bio:'Realism and color work. 8+ years experience. Books 4–6 weeks out.' },
+      { id:3, niche:'tattoo', services:['tattoo'], name:'Riverdale Ink', city:'Toronto', rating:4.8, reviews:64, priceMin:120, priceMax:350, tags:['Traditional','Neo-Trad','Flash'], bio:'Bold traditional and neo-traditional. Walk-ins welcome on select days.' },
+      { id:4, niche:'tattoo', services:['tattoo'], name:'Pacific Needle', city:'Vancouver', rating:4.9, reviews:152, priceMin:180, priceMax:550, tags:['Japanese','Blackwork','Large scale'], bio:'Japanese and large-scale blackwork. Strong focus on placement and flow.' },
+      { id:5, niche:'tattoo', services:['tattoo'], name:'East Van Tattoo Co.', city:'Vancouver', rating:4.6, reviews:91, priceMin:140, priceMax:400, tags:['Fine Line','Geometric','Lettering'], bio:'Minimal fine line and geometric. Quiet shared studio.' },
+      { id:6, niche:'tattoo', services:['tattoo'], name:'Prairie Ink', city:'Calgary', rating:4.7, reviews:73, priceMin:130, priceMax:380, tags:['Traditional','American','Custom'], bio:'American traditional and custom pieces. Friendly shop atmosphere.' },
+      { id:7, niche:'tattoo', services:['tattoo'], name:'Capital City Tattoo', city:'Ottawa', rating:4.8, reviews:55, priceMin:150, priceMax:420, tags:['Realism','Black & Grey','Portraits'], bio:'Black & grey realism. Detailed consultation process.' },
+      // Multi-service pro example
+      { id:8, niche:'tattoo', services:['tattoo','photo'], name:'Studio North Collective', city:'Toronto', rating:4.8, reviews:97, priceMin:120, priceMax:900, tags:['Tattoo','Portraits','Events'], bio:'Tattoo studio that also offers portrait and event photography. Shared creative space.' },
+      // Painting
+      { id:10, niche:'painting', services:['painting'], name:'ClearCoat Painters', city:'Toronto', rating:4.8, reviews:94, priceMin:400, priceMax:2800, tags:['Interior','Residential','Trim'], licensed:true, wsib:true, insured:true, bio:'Residential interior specialists. Detailed prep and clean finish work.' },
+      { id:11, niche:'painting', services:['painting'], name:'West End Coatings', city:'Vancouver', rating:4.7, reviews:61, priceMin:450, priceMax:3200, tags:['Interior','Exterior','Condos'], bio:'Condo and house painting. Fully insured, tidy crews.' },
+      { id:12, niche:'painting', services:['painting','handyman'], name:'Prairie Brush Co.', city:'Calgary', rating:4.6, reviews:48, priceMin:350, priceMax:2400, tags:['Interior','Repaint','Handyman'], bio:'Reliable residential repaints plus light handyman work. Good for multi-room projects.' },
+      // Cleaning
+      { id:20, niche:'cleaning', services:['cleaning'], name:'Spark Home Care', city:'Toronto', rating:4.9, reviews:210, priceMin:120, priceMax:280, tags:['Regular','Deep clean','Recurring'], bio:'Trusted residential cleaning. Eco-friendly products available.' },
+      { id:21, niche:'cleaning', services:['cleaning'], name:'Fresh Start Clean', city:'Vancouver', rating:4.7, reviews:134, priceMin:130, priceMax:320, tags:['Move-out','Deep clean','Airbnb'], bio:'Strong on move-out and turnover cleans. Detail-oriented.' },
+      { id:22, niche:'cleaning', services:['cleaning'], name:'Alpine Clean Co.', city:'Calgary', rating:4.8, reviews:88, priceMin:110, priceMax:250, tags:['Regular','Deep clean'], bio:'Locally owned. Consistent teams for recurring clients.' },
+      // Lawn + multi
+      { id:30, niche:'lawn', services:['lawn'], name:'GreenRoute Lawn', city:'Toronto', rating:4.6, reviews:76, priceMin:45, priceMax:120, tags:['Mow','Edge','Weekly'], bio:'Route-based lawn care. Reliable weekly and bi-weekly service.' },
+      { id:31, niche:'lawn', services:['lawn','pressure'], name:'Coastal Cuts', city:'Vancouver', rating:4.7, reviews:52, priceMin:50, priceMax:140, tags:['Full service','Fertilize','Pressure wash'], bio:'Full-service lawn care and soft-wash pressure cleaning.' },
+      // Handyman + multi
+      { id:40, niche:'handyman', services:['handyman'], name:'FixIt Local', city:'Toronto', rating:4.8, reviews:119, priceMin:90, priceMax:450, tags:['Repairs','Mounting','Small jobs'], bio:'Honest pricing on small to medium jobs. Same-week availability often.' },
+      { id:41, niche:'handyman', services:['handyman','painting'], name:'Ready Handyman', city:'Vancouver', rating:4.7, reviews:67, priceMin:100, priceMax:500, tags:['Assembly','Repairs','Touch-ups'], bio:'Furniture, mounts, minor plumbing and light painting touch-ups.' },
+      // Pressure
+      { id:50, niche:'pressure', services:['pressure'], name:'JetWash Pros', city:'Toronto', rating:4.7, reviews:58, priceMin:180, priceMax:550, tags:['House','Driveway','Soft wash'], bio:'Soft wash for siding + strong driveway results. Fully insured.' },
+      // Detailing
+      { id:60, niche:'detailing', services:['detailing'], name:'Mobile Shine', city:'Toronto', rating:4.9, reviews:142, priceMin:90, priceMax:350, tags:['Mobile','Full detail','Ceramic'], bio:'Comes to you. Excellent interior work and ceramic options.' },
+      { id:61, niche:'detailing', services:['detailing'], name:'Pacific Detail', city:'Vancouver', rating:4.8, reviews:97, priceMin:100, priceMax:380, tags:['Mobile','Premium','SUV'], bio:'Premium mobile detailing. Strong with larger vehicles.' },
+      // Photo
+      { id:70, niche:'photo', services:['photo'], name:'Frame & Light', city:'Toronto', rating:4.9, reviews:83, priceMin:200, priceMax:900, tags:['Portraits','Events','Studio'], bio:'Natural light portraits and event coverage. Fast gallery delivery.' },
+      { id:71, niche:'photo', services:['photo'], name:'Coast Lens', city:'Vancouver', rating:4.8, reviews:71, priceMin:220, priceMax:1100, tags:['Events','Portraits','Weddings'], bio:'Event and portrait photographer. Clean editing style.' },
+      // Other / custom
+      { id:80, niche:'other', services:['other'], service:'Dog grooming', name:'Paws & Polish', city:'Toronto', rating:4.9, reviews:112, priceMin:60, priceMax:150, tags:['Mobile','Small breeds','Nail care'], bio:'Gentle grooming in a van that comes to you.' },
+      { id:81, niche:'other', services:['other'], service:'Piano lessons', name:'Keys & Co. Lessons', city:'Toronto', rating:4.8, reviews:46, priceMin:45, priceMax:90, tags:['Beginner','Kids','Adults'], bio:'Patient teacher with 12 years of experience. Home or studio.' },
+      { id:82, niche:'other', services:['other'], service:'Drywall repair', name:'Summit Drywall', city:'Vancouver', rating:4.7, reviews:58, priceMin:150, priceMax:900, tags:['Patching','Texture match','Fast'], bio:'Clean patch and finish work with minimal dust.' },
+      { id:83, niche:'other', services:['other'], service:'Pet sitting', name:'Prairie Pet Sitters', city:'Calgary', rating:4.8, reviews:39, priceMin:30, priceMax:85, tags:['Overnight','Drop-ins','Dogs & cats'], bio:'Daily updates and photos. Meet-and-greet before every booking.' }
+    ];
+
+    
+    const baseData = {
+      tattoo: {
+        name: 'Tattoo',
+        styles: {
+          'Fine Line': 1.0,
+          'Traditional / Neo-Trad': 1.12,
+          'Blackwork': 1.18,
+          'Realism / Portrait': 1.4,
+          'Japanese / Irezumi': 1.32,
+          'Watercolor': 1.22,
+          'Geometric / Dotwork': 1.1,
+          'Lettering / Script': 0.95,
+          'Trash Polka': 1.25,
+          'Chicano': 1.15
+        },
+        sizes: {
+          'Tiny (under 5cm)': 90,
+          'Small (5–10cm)': 180,
+          'Medium (10–20cm)': 380,
+          'Large (20–35cm)': 750,
+          'Half Sleeve': 1500,
+          'Full Sleeve': 3000,
+          'Back Piece / Large Project': 4800
+        }
+      },
+      painting: {
+        name: 'Residential Painting',
+        rooms: { 
+          '1 room': 480, 
+          '2 rooms': 920, 
+          '3 rooms': 1350, 
+          'Whole house (small)': 2900, 
+          'Whole house (large)': 5500 
+        }
+      },
+      cleaning: {
+        name: 'House Cleaning',
+        base: 145,
+        sizeMult: { 'Studio/1BR': 0.85, '2BR': 1.0, '3BR': 1.28, '4BR+': 1.6 }
+      },
+      lawn: {
+        name: 'Lawn Care',
+        base: 58,
+        sizeMult: { 'Small (<3000 sq ft)': 0.9, 'Medium': 1.15, 'Large': 1.55, 'Extra Large': 2.2 }
+      },
+      handyman: {
+        name: 'Handyman',
+        hourly: 78,
+        complexity: { 'Simple (1–2 hrs)': 1.6, 'Medium (3–5 hrs)': 4.2, 'Complex (full day)': 7.8 }
+      },
+      pressure: {
+        name: 'Pressure Washing',
+        base: 230,
+        sizeMult: { 'Driveway only': 0.7, 'House exterior': 1.3, 'House + driveway': 1.75, 'Large commercial': 2.9 }
+      },
+      detailing: {
+        name: 'Mobile Car Detailing',
+        packages: { 'Exterior only': 95, 'Interior only': 115, 'Full detail': 190, 'Premium / Ceramic': 340 }
+      },
+      photo: {
+        name: 'Photography',
+        packages: { '1 hour portrait': 230, '2 hour session': 400, 'Half day event': 780, 'Full day event': 1450 }
+      },
+      other: { name: 'Custom Service' }
+    };
+
+    const cityMult = {
+      'toronto': 1.28, 'north york': 1.26, 'scarborough': 1.22, 'etobicoke': 1.24,
+      'mississauga': 1.2, 'brampton': 1.15, 'vaughan': 1.18, 'markham': 1.2,
+      'richmond hill': 1.19, 'oakville': 1.22, 'burlington': 1.14, 'hamilton': 1.08,
+      'kitchener': 1.05, 'waterloo': 1.06, 'london': 1.04, 'windsor': 0.98,
+      'ottawa': 1.1, 'gatineau': 1.05, 'kingston': 1.02,
+      'montreal': 1.06, 'laval': 1.04, 'quebec city': 1.0, 'québec': 1.0, 'longueuil': 1.03,
+      'vancouver': 1.32, 'burnaby': 1.28, 'surrey': 1.22, 'richmond': 1.26,
+      'victoria': 1.22, 'kelowna': 1.1, 'abbotsford': 1.08,
+      'calgary': 1.12, 'edmonton': 1.07, 'red deer': 1.0, 'lethbridge': 0.97,
+      'winnipeg': 0.96, 'regina': 0.95, 'saskatoon': 0.97,
+      'halifax': 0.99, 'moncton': 0.94, 'saint john': 0.93, 'st. john': 0.93,
+      'st. johns': 0.98, "st. john's": 0.98, 'charlottetown': 0.95,
+      'default': 1.0
+    };
+
+    function toggleOtherFields() {
+      const f = document.getElementById('find-niche');
+      if (f) document.getElementById('find-other-wrap').classList.toggle('hidden', f.value !== 'other');
+      // Profile "other" visibility is handled by the service chip click
+    }
+
+    function setMode(m) {
+      mode = m;
+      if (window.setBgTheme) setBgTheme(m);
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === m);
+      });
+      // Hide all steps
+      ['step-niche','step-form','step-results','step-find','step-profile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (m === 'find') {
+        document.getElementById('step-find').classList.remove('hidden');
+        if (lastNiche) document.getElementById('find-niche').value = lastNiche;
+        document.getElementById('find-other').value = lastCustomName || '';
+        toggleOtherFields();
+        if (lastLocation) document.getElementById('find-location').value = lastLocation;
+        if (lastLow) document.getElementById('find-min').value = Math.round(lastLow * 0.85);
+        if (lastHigh) document.getElementById('find-max').value = Math.round(lastHigh * 1.15);
+        document.getElementById('find-results').innerHTML = '';
+      } else if (m === 'profile') {
+        document.getElementById('step-profile').classList.remove('hidden');
+        initProfileForm();
+      } else {
+        document.getElementById('step-niche').classList.remove('hidden');
+        selectedNiche = null;
+        document.querySelectorAll('.niche-btn').forEach(b => b.classList.remove('selected'));
+        // Show profile CTA for pros
+        updateProProfileCta();
+      }
+    }
+
+    function updateProProfileCta() {
+      let cta = document.getElementById('pro-profile-cta');
+      if (mode === 'pro') {
+        if (!cta) {
+          const nicheCard = document.getElementById('step-niche');
+          cta = document.createElement('div');
+          cta.id = 'pro-profile-cta';
+          cta.style.cssText = 'margin-top:16px;';
+          cta.innerHTML = `<button class="btn btn-secondary" onclick="setMode('profile')">Create / Edit My Profile</button>`;
+          nicheCard.appendChild(cta);
+        }
+        cta.style.display = '';
+      } else if (cta) {
+        cta.style.display = 'none';
+      }
+    }
+
+    function selectNiche(niche) {
+      selectedNiche = niche;
+      document.querySelectorAll('.niche-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.niche === niche);
+      });
+      ['step-niche','step-results','step-find','step-profile'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+      });
+      document.getElementById('step-form').classList.remove('hidden');
+      buildForm();
+    }
+
+    function goBackToNiche() {
+      ['step-form','step-results','step-find','step-profile'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+      });
+      document.getElementById('step-niche').classList.remove('hidden');
+      updateProProfileCta();
+    }
+
+    function resetAll() {
+      selectedNiche = null;
+      document.querySelectorAll('.niche-btn').forEach(b => b.classList.remove('selected'));
+      ['step-form','step-results','step-find','step-profile'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+      });
+      document.getElementById('step-niche').classList.remove('hidden');
+      updateProProfileCta();
+    }
+
+    function getCityMultiplier(location) {
+      if (!location) return 1.0;
+      const loc = location.toLowerCase().trim();
+      // Canadian postal code FSA quick map (first 3 chars)
+      const fsa = loc.match(/\b([abceghj-nprstvxy]\d[abceghj-nprstv-z])\b/i);
+      if (fsa) {
+        const p = fsa[1].toUpperCase();
+        if (p[0]==='M') return 1.28; // Toronto
+        if (p[0]==='V' && (p[1]==='5'||p[1]==='6'||p[1]==='7')) return 1.3; // Metro Van
+        if (p[0]==='T') return 1.1; // Alberta
+        if (p[0]==='H' || p[0]==='J') return 1.05; // Montreal area
+        if (p[0]==='K') return 1.08; // Ottawa/Eastern ON
+        if (p[0]==='L') return 1.15; // GTA fringe
+        if (p[0]==='B') return 0.99; // NS
+        if (p[0]==='R') return 0.96; // MB
+        if (p[0]==='S') return 0.96; // SK
+        if (p[0]==='A') return 0.98; // NL
+        if (p[0]==='C') return 0.95; // PEI
+        if (p[0]==='E') return 0.94; // NB
+        if (p[0]==='G') return 1.0;  // Quebec City area
+      }
+      for (const [city, mult] of Object.entries(cityMult)) {
+        if (loc.includes(city)) return mult;
+      }
+      return cityMult.default;
+    }
+
+    function buildForm() {
+      const container = document.getElementById('form-fields');
+      const title = document.getElementById('form-title');
+      const subtitle = document.getElementById('form-subtitle');
+      const data = baseData[selectedNiche];
+      
+      title.textContent = data.name;
+      subtitle.textContent = mode === 'pro' 
+        ? 'Tell us about the job so we can suggest a competitive price.' 
+        : 'A few details help us give you a realistic local range.';
+
+      let html = `
+        <label>Your City or Area</label>
+        <input type="text" id="location" placeholder="City or postal code (e.g. Toronto, M5V, V6B, T2P…)">
+      `;
+
+      if (selectedNiche === 'tattoo') html += buildTattooForm();
+      else if (selectedNiche === 'painting') html += buildPaintingForm();
+      else if (selectedNiche === 'cleaning') html += buildCleaningForm();
+      else if (selectedNiche === 'lawn') html += buildLawnForm();
+      else if (selectedNiche === 'handyman') html += buildHandymanForm();
+      else if (selectedNiche === 'pressure') html += buildPressureForm();
+      else if (selectedNiche === 'detailing') html += buildDetailingForm();
+      else if (selectedNiche === 'photo') html += buildPhotoForm();
+      else if (selectedNiche === 'other') html += buildOtherForm();
+
+      if (mode === 'pro') {
+        html += `
+          <div class="pro-box">
+            <div class="pro-only">Pro settings</div>
+            <label>Your Experience / Reputation Level</label>
+            <select id="exp-level">
+              <option value="0.9">Just starting / Apprentice</option>
+              <option value="1.0">Building a book</option>
+              <option value="1.15" selected>Solid mid-level</option>
+              <option value="1.35">Established & in-demand</option>
+              <option value="1.55">Top-tier / Waitlist artist</option>
+            </select>
+            <label>Pricing Strategy</label>
+            <select id="margin-pref">
+              <option value="0.88">Aggressive – win more volume</option>
+              <option value="1.0" selected>Balanced & competitive</option>
+              <option value="1.12">Premium – protect margin</option>
+              <option value="1.25">High-end positioning</option>
+            </select>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function buildTattooForm() {
+      const styles = Object.keys(baseData.tattoo.styles);
+      const sizes = Object.keys(baseData.tattoo.sizes);
+      return `
+        <label>Style</label>
+        <select id="t-style">
+          ${styles.map(s => `<option value="${s}">${s}</option>`).join('')}
+        </select>
+        <label>Size / Scope</label>
+        <select id="t-size">
+          ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+        </select>
+        <div class="row">
+          <div>
+            <label>Color</label>
+            <select id="t-color">
+              <option value="1.0">Black & Grey</option>
+              <option value="1.2">Full Color</option>
+            </select>
+          </div>
+          <div>
+            <label>Design Type</label>
+            <select id="t-type">
+              <option value="1.0">Flash / Pre-drawn</option>
+              <option value="1.22">Custom Design</option>
+            </select>
+          </div>
+        </div>
+        ${mode === 'consumer' ? `
+          <label>Preferred Artist Level</label>
+          <select id="t-artist">
+            <option value="1.0">Any solid artist</option>
+            <option value="0.85">Apprentice / Newer artist</option>
+            <option value="1.25">Established artist</option>
+            <option value="1.5">Highly sought-after / Guest spot</option>
+          </select>
+        ` : ''}
+        <label>Placement Complexity (optional)</label>
+        <select id="t-place">
+          <option value="1.0">Standard (arm, leg, back)</option>
+          <option value="1.1">Ribs / Stomach / Sensitive</option>
+          <option value="1.15">Hand / Foot / Neck</option>
+          <option value="1.25">Face / Head</option>
+        </select>
+      `;
+    }
+
+    function buildPaintingForm() {
+      return `
+        <label>Project Scope</label>
+        <select id="p-scope">
+          <option value="1 room">1 room</option>
+          <option value="2 rooms">2 rooms</option>
+          <option value="3 rooms">3 rooms</option>
+          <option value="Whole house (small)">Whole house (small)</option>
+          <option value="Whole house (large)">Whole house (large)</option>
+        </select>
+        <div class="row">
+          <div>
+            <label>Wall Condition</label>
+            <select id="p-prep">
+              <option value="1.0">Good condition</option>
+              <option value="1.18">Some repairs needed</option>
+              <option value="1.4">Heavy prep / damage</option>
+            </select>
+          </div>
+          <div>
+            <label>Include</label>
+            <select id="p-extras">
+              <option value="1.0">Walls only</option>
+              <option value="1.15">Walls + trim</option>
+              <option value="1.32">Walls + ceilings + trim</option>
+            </select>
+          </div>
+        </div>
+        <label>Paint Quality Preference</label>
+        <select id="p-quality">
+          <option value="0.95">Standard</option>
+          <option value="1.0" selected>Good quality</option>
+          <option value="1.15">Premium paint</option>
+        </select>
+      `;
+    }
+
+    function buildCleaningForm() {
+      return `
+        <label>Home Size</label>
+        <select id="c-size">
+          <option value="Studio/1BR">Studio / 1 Bedroom</option>
+          <option value="2BR" selected>2 Bedroom</option>
+          <option value="3BR">3 Bedroom</option>
+          <option value="4BR+">4+ Bedroom / Large</option>
+        </select>
+        <label>Type of Clean</label>
+        <select id="c-type">
+          <option value="1.0">Regular maintenance</option>
+          <option value="1.3">Deep clean</option>
+          <option value="1.55">Move-in / Move-out</option>
+          <option value="1.2">Airbnb / Turnover</option>
+        </select>
+        <label>Extras</label>
+        <select id="c-extras">
+          <option value="1.0">Standard</option>
+          <option value="1.12">+ Inside fridge/oven</option>
+          <option value="1.2">+ Windows + fridge/oven</option>
+        </select>
+      `;
+    }
+
+    function buildLawnForm() {
+      return `
+        <label>Lawn Size</label>
+        <select id="l-size">
+          <option value="Small (<3000 sq ft)">Small yard</option>
+          <option value="Medium" selected>Medium yard</option>
+          <option value="Large">Large yard</option>
+          <option value="Extra Large">Extra large / Estate</option>
+        </select>
+        <label>Service Level</label>
+        <select id="l-service">
+          <option value="1.0">Mow only</option>
+          <option value="1.22">Mow + edge + blow</option>
+          <option value="1.45">Full service (mow, edge, fertilize, weed)</option>
+        </select>
+      `;
+    }
+
+    function buildHandymanForm() {
+      return `
+        <label>Job Complexity</label>
+        <select id="h-complex">
+          <option value="Simple (1–2 hrs)">Simple (1–2 hours)</option>
+          <option value="Medium (3–5 hrs)" selected>Medium (3–5 hours)</option>
+          <option value="Complex (full day)">Complex / Full day+</option>
+        </select>
+        <label>Materials</label>
+        <select id="h-materials">
+          <option value="1.0">Client provides materials</option>
+          <option value="1.18">Handyman supplies (markup included)</option>
+        </select>
+        <label>Urgency</label>
+        <select id="h-urgency">
+          <option value="1.0">Flexible scheduling</option>
+          <option value="1.15">This week</option>
+          <option value="1.3">Urgent / ASAP</option>
+        </select>
+      `;
+    }
+
+    function buildPressureForm() {
+      return `
+        <label>What needs washing?</label>
+        <select id="pw-scope">
+          <option value="Driveway only">Driveway / Walkway</option>
+          <option value="House exterior" selected>House exterior</option>
+          <option value="House + driveway">House + driveway</option>
+          <option value="Large commercial">Large / Commercial property</option>
+        </select>
+        <label>Condition</label>
+        <select id="pw-cond">
+          <option value="1.0">Normal dirt</option>
+          <option value="1.15">Heavy buildup / mold</option>
+          <option value="1.25">Very neglected</option>
+        </select>
+      `;
+    }
+
+    function buildDetailingForm() {
+      return `
+        <label>Package</label>
+        <select id="d-package">
+          <option value="Exterior only">Exterior only</option>
+          <option value="Interior only">Interior only</option>
+          <option value="Full detail" selected>Full detail</option>
+          <option value="Premium / Ceramic">Premium / Ceramic coat</option>
+        </select>
+        <label>Vehicle Size</label>
+        <select id="d-size">
+          <option value="1.0">Sedan / Compact / Small SUV</option>
+          <option value="1.18">Large SUV / Truck</option>
+          <option value="1.35">Van / Oversized</option>
+        </select>
+        <label>Condition</label>
+        <select id="d-cond">
+          <option value="1.0">Normal</option>
+          <option value="1.15">Dirty / Pet hair</option>
+          <option value="1.3">Very neglected</option>
+        </select>
+      `;
+    }
+
+    function buildOtherForm() {
+      return `
+        <label>What service is it?</label>
+        <input type="text" id="o-name" placeholder="e.g. Dog grooming, Piano lessons, Drywall repair">
+        <label>Describe the job (optional)</label>
+        <textarea id="o-desc" rows="2" placeholder="Any details that affect the price..."></textarea>
+        <div class="row">
+          <div>
+            <label>Estimated time</label>
+            <select id="o-hours">
+              <option value="unknown">Unknown / not sure</option>
+              <option value="0.5">About 30 minutes</option>
+              <option value="1">About 1 hour</option>
+              <option value="2" selected>About 2 hours</option>
+              <option value="4">About half a day (3–5 hrs)</option>
+              <option value="8">Full day</option>
+              <option value="16">More than a day</option>
+            </select>
+          </div>
+          <div>
+            <label>Materials / supplies cost</label>
+            <select id="o-mats">
+              <option value="unknown">Unknown / not sure</option>
+              <option value="0" selected>None / included</option>
+              <option value="25">Around $25</option>
+              <option value="50">Around $50</option>
+              <option value="100">Around $100</option>
+              <option value="250">Around $250</option>
+              <option value="500">Around $500+</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Skill level needed</label>
+            <select id="o-skill">
+              <option value="45">General help</option>
+              <option value="65" selected>Skilled service / trade</option>
+              <option value="95">Specialist / certified</option>
+              <option value="130">Expert professional</option>
+            </select>
+          </div>
+          <div>
+            <label>Job complexity</label>
+            <select id="o-complex">
+              <option value="1.0">Straightforward</option>
+              <option value="1.2" selected>Moderate</option>
+              <option value="1.45">Complex</option>
+            </select>
+          </div>
+        </div>
+        ${mode === 'pro' ? `
+          <label>Your hourly rate ($, optional)</label>
+          <input type="number" id="o-rate" min="0" placeholder="Leave blank to use the local market rate">
+        ` : ''}
+      `;
+    }
+
+    function buildPhotoForm() {
+      return `
+        <label>Session Type</label>
+        <select id="ph-package">
+          <option value="1 hour portrait">1 hour portrait / headshots</option>
+          <option value="2 hour session" selected>2 hour session</option>
+          <option value="Half day event">Half day event</option>
+          <option value="Full day event">Full day event / wedding</option>
+        </select>
+        <label>Deliverables</label>
+        <select id="ph-deliv">
+          <option value="1.0">Edited digital gallery</option>
+          <option value="1.15">+ Prints or album credit</option>
+          <option value="1.3">Full package (album + prints)</option>
+        </select>
+      `;
+    }
+
+    function calculate() {
+      const location = document.getElementById('location')?.value || '';
+      const cityM = getCityMultiplier(location);
+      let low, mid, high, explanation, factors = [], tips = '';
+      lastCustomName = '';
+
+      if (selectedNiche === 'tattoo') {
+        const style = document.getElementById('t-style').value;
+        const size = document.getElementById('t-size').value;
+        const colorM = parseFloat(document.getElementById('t-color').value);
+        const typeM = parseFloat(document.getElementById('t-type').value);
+        const placeM = parseFloat(document.getElementById('t-place')?.value || 1);
+        const styleM = baseData.tattoo.styles[style] || 1;
+        let base = baseData.tattoo.sizes[size] || 300;
+
+        let artistM = 1.0;
+        if (mode === 'consumer') {
+          artistM = parseFloat(document.getElementById('t-artist')?.value || 1);
+        } else {
+          artistM = parseFloat(document.getElementById('exp-level')?.value || 1.15);
+        }
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(base * styleM * colorM * typeM * placeM * artistM * cityM * marginM);
+        low = Math.round(mid * 0.76);
+        high = Math.round(mid * 1.38);
+
+        factors = [
+          ['Size', size],
+          ['Style', style],
+          ['Color', colorM > 1 ? 'Full Color' : 'Black & Grey'],
+          ['Design', typeM > 1 ? 'Custom' : 'Flash'],
+          ['Placement', placeM > 1.1 ? 'Complex area' : 'Standard'],
+          ['Location factor', cityM.toFixed(2) + '×']
+        ];
+        if (mode === 'pro') {
+          factors.push(['Your strategy', marginM < 0.95 ? 'Aggressive' : marginM > 1.1 ? 'Premium' : 'Balanced']);
+        }
+
+        explanation = mode === 'consumer'
+          ? `This is a realistic range for a <strong>${size.toLowerCase()}</strong> <strong>${style}</strong> tattoo in your area. Artist skill, design complexity, and shop reputation can move the final number quite a bit.`
+          : `Suggested competitive price for a <strong>${size}</strong> <strong>${style}</strong> piece. Use this as your anchor and adjust based on your current books and the specific design.`;
+
+        tips = mode === 'pro' 
+          ? `<strong>Pro tip:</strong> Many artists underprice custom work. If the design takes significant drawing time, consider a separate design fee or higher session rate.`
+          : `<strong>Tip:</strong> Ask about the artist’s hourly vs flat rate approach and whether the quoted price includes the design time.`;
+
+      } else if (selectedNiche === 'painting') {
+        const scope = document.getElementById('p-scope').value;
+        const prep = parseFloat(document.getElementById('p-prep').value);
+        const extras = parseFloat(document.getElementById('p-extras').value);
+        const quality = parseFloat(document.getElementById('p-quality').value);
+        let base = baseData.painting.rooms[scope] || 1000;
+        let expM = mode === 'pro' ? parseFloat(document.getElementById('exp-level')?.value || 1.15) : 1.08;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(base * prep * extras * quality * cityM * expM * marginM);
+        low = Math.round(mid * 0.8);
+        high = Math.round(mid * 1.3);
+        factors = [['Scope', scope], ['Prep', prep > 1.2 ? 'Heavy' : 'Normal'], ['Finish level', extras], ['Paint', quality > 1 ? 'Premium' : 'Standard'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Estimate for <strong>${scope}</strong> painting. Prep work and the number of surfaces (ceilings/trim) are usually the biggest price drivers.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Always walk the job. Photos miss a lot of prep work that kills your margin.` : `<strong>Tip:</strong> Get at least two quotes and ask what’s included (paint brand, number of coats, prep).`;
+
+      } else if (selectedNiche === 'cleaning') {
+        const size = document.getElementById('c-size').value;
+        const typeM = parseFloat(document.getElementById('c-type').value);
+        const extraM = parseFloat(document.getElementById('c-extras').value);
+        const sizeM = baseData.cleaning.sizeMult[size] || 1;
+        let expM = mode === 'pro' ? parseFloat(document.getElementById('exp-level')?.value || 1.1) : 1;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(baseData.cleaning.base * sizeM * typeM * extraM * cityM * expM * marginM);
+        low = Math.round(mid * 0.84);
+        high = Math.round(mid * 1.28);
+        factors = [['Home size', size], ['Clean type', typeM > 1.4 ? 'Move-out' : typeM > 1.2 ? 'Deep' : 'Regular'], ['Extras', extraM > 1 ? 'Yes' : 'Standard'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Typical rate for a <strong>${size}</strong> home in your area.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Recurring clients are gold. Consider a small discount for weekly/bi-weekly to lock in revenue.` : `<strong>Tip:</strong> Be clear about what’s included. “Deep clean” means different things to different cleaners.`;
+
+      } else if (selectedNiche === 'lawn') {
+        const size = document.getElementById('l-size').value;
+        const serviceM = parseFloat(document.getElementById('l-service').value);
+        const sizeM = baseData.lawn.sizeMult[size] || 1;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(baseData.lawn.base * sizeM * serviceM * cityM * marginM);
+        low = Math.round(mid * 0.84);
+        high = Math.round(mid * 1.32);
+        factors = [['Yard size', size], ['Service', serviceM > 1.3 ? 'Full' : serviceM > 1.1 ? 'Mow+edge' : 'Mow only'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Going rate for lawn care visits in your area.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Route density beats high individual prices. Cluster jobs geographically.` : '';
+
+      } else if (selectedNiche === 'handyman') {
+        const complex = document.getElementById('h-complex').value;
+        const matM = parseFloat(document.getElementById('h-materials').value);
+        const urgM = parseFloat(document.getElementById('h-urgency').value);
+        const hours = baseData.handyman.complexity[complex] || 4;
+        let expM = mode === 'pro' ? parseFloat(document.getElementById('exp-level')?.value || 1.15) : 1.1;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(baseData.handyman.hourly * hours * matM * urgM * cityM * expM * marginM);
+        low = Math.round(mid * 0.78);
+        high = Math.round(mid * 1.32);
+        factors = [['Complexity', complex], ['Materials', matM > 1 ? 'Included' : 'Client supplies'], ['Urgency', urgM > 1.2 ? 'ASAP' : urgM > 1 ? 'This week' : 'Flexible'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Handyman pricing for a <strong>${complex.toLowerCase()}</strong> job.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Minimum service call fees protect you on tiny jobs.` : `<strong>Tip:</strong> Ask if the quote is fixed or hourly, and what happens if the job runs longer.`;
+
+      } else if (selectedNiche === 'pressure') {
+        const scope = document.getElementById('pw-scope').value;
+        const condM = parseFloat(document.getElementById('pw-cond').value);
+        const sizeM = baseData.pressure.sizeMult[scope] || 1;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(baseData.pressure.base * sizeM * condM * cityM * marginM);
+        low = Math.round(mid * 0.8);
+        high = Math.round(mid * 1.32);
+        factors = [['Scope', scope], ['Condition', condM > 1.1 ? 'Heavy' : 'Normal'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Pressure washing estimate for <strong>${scope.toLowerCase()}</strong>.`;
+        tips = '';
+
+      } else if (selectedNiche === 'detailing') {
+        const pack = document.getElementById('d-package').value;
+        const sizeM = parseFloat(document.getElementById('d-size').value);
+        const condM = parseFloat(document.getElementById('d-cond').value);
+        let base = baseData.detailing.packages[pack] || 150;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(base * sizeM * condM * cityM * marginM);
+        low = Math.round(mid * 0.84);
+        high = Math.round(mid * 1.28);
+        factors = [['Package', pack], ['Vehicle', sizeM > 1.2 ? 'Large' : 'Standard'], ['Condition', condM > 1.1 ? 'Dirty' : 'Normal'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Mobile detailing price for a <strong>${pack.toLowerCase()}</strong>.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Add-ons (engine bay, pet hair, ozone) are high-margin and easy to upsell on site.` : '';
+
+      } else if (selectedNiche === 'photo') {
+        const pack = document.getElementById('ph-package').value;
+        const delivM = parseFloat(document.getElementById('ph-deliv').value);
+        let base = baseData.photo.packages[pack] || 300;
+        let expM = mode === 'pro' ? parseFloat(document.getElementById('exp-level')?.value || 1.15) : 1.1;
+        let marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+
+        mid = Math.round(base * delivM * cityM * expM * marginM);
+        low = Math.round(mid * 0.78);
+        high = Math.round(mid * 1.38);
+        factors = [['Session', pack], ['Deliverables', delivM > 1.2 ? 'Full package' : delivM > 1 ? 'Extras' : 'Digital'], ['Location', cityM.toFixed(2)+'×']];
+        explanation = `Photography session pricing in your area.`;
+        tips = mode === 'pro' ? `<strong>Pro tip:</strong> Second shooters and albums are where many photographers leave money on the table.` : '';
+      } else if (selectedNiche === 'other') {
+        const name = (document.getElementById('o-name').value || '').trim() || 'custom service';
+        const hoursRaw = document.getElementById('o-hours').value;
+        const matsRaw = document.getElementById('o-mats').value;
+        const hoursUnknown = hoursRaw === 'unknown';
+        const matsUnknown = matsRaw === 'unknown';
+        const hours = hoursUnknown ? 2 : Math.max(parseFloat(hoursRaw) || 1, 0.25);
+        const mats = matsUnknown ? 0 : Math.max(parseFloat(matsRaw) || 0, 0);
+        const skillRate = parseFloat(document.getElementById('o-skill').value);
+        const cplx = parseFloat(document.getElementById('o-complex').value);
+        const ownRate = mode === 'pro' ? (parseFloat(document.getElementById('o-rate')?.value) || 0) : 0;
+        const expM = mode === 'pro' ? parseFloat(document.getElementById('exp-level')?.value || 1.15) : 1;
+        const marginM = mode === 'pro' ? parseFloat(document.getElementById('margin-pref')?.value || 1) : 1;
+        const rate = ownRate > 0 ? ownRate : skillRate * cityM * expM;
+        const minCall = 40 * cityM;
+
+        // Wider spread when time or materials are unknown
+        const uncertainty = (hoursUnknown ? 1.18 : 1) * (matsUnknown ? 1.08 : 1);
+        mid = Math.round(Math.max(hours * rate * cplx * marginM, minCall) + mats);
+        low = Math.round(mid * (0.8 / uncertainty));
+        high = Math.round(mid * (1.35 * uncertainty));
+        lastCustomName = name;
+
+        const timeLabel = hoursUnknown ? 'Unknown (assumed ~2 hrs)' :
+          (hours <= 0.5 ? 'About 30 min' : hours === 1 ? 'About 1 hour' : hours === 2 ? 'About 2 hours' :
+           hours === 4 ? 'Half day' : hours === 8 ? 'Full day' : 'More than a day');
+        const matsLabel = matsUnknown ? 'Unknown' : (mats > 0 ? '~$' + mats.toLocaleString() : 'None / included');
+
+        factors = [
+          ['Service', esc(name)],
+          ['Time', timeLabel],
+          ['Hourly rate used', '$' + Math.round(rate) + (ownRate > 0 ? ' (yours)' : ' (local est.)')],
+          ['Complexity', cplx > 1.3 ? 'Complex' : cplx > 1 ? 'Moderate' : 'Straightforward'],
+          ['Materials', matsLabel],
+          ['Location factor', cityM.toFixed(2) + '×']
+        ];
+        const uncertaintyNote = (hoursUnknown || matsUnknown)
+          ? ' Because time and/or materials were marked unknown, the range is wider than usual.'
+          : '';
+        explanation = `Custom estimate for <strong>${esc(name)}</strong>, built from skill level, complexity and local labour rates.${uncertaintyNote} Since this isn’t one of our benchmarked services, treat it as a starting point.`;
+        tips = mode === 'pro'
+          ? `<strong>Pro tip:</strong> Spell out exactly what’s included and set a minimum charge so small jobs stay worth your time.`
+          : `<strong>Tip:</strong> For a custom service, get two or three quotes and ask each pro to list what’s included. The more details you can share (time, materials), the tighter the estimates become.`;
+      }
+
+      // Demand pulse
+      const demandRoll = cityM + (Math.random() * 0.35 - 0.05);
+      let demand = 'Average';
+      let demandClass = '';
+      if (demandRoll > 1.22) { demand = 'High'; demandClass = 'high'; }
+      else if (demandRoll < 0.98) { demand = 'Softer'; demandClass = 'low'; }
+
+      lastMid = mid; lastLow = low; lastHigh = high;
+      lastNiche = selectedNiche;
+      lastLocation = location;
+
+      if (window.bgPulse) bgPulse();
+      liveRange = null;
+      const svc = selectedNiche === 'other' ? lastCustomName : baseData[selectedNiche].name;
+      const extra = selectedNiche === 'other' ? '; ' + (document.getElementById('o-desc')?.value || '').trim().slice(0, 200) : '';
+      lastJob = { niche: selectedNiche, service: svc, city: location.trim().slice(0, 60), mode, details: plain(factors.map(f => f[0] + ': ' + f[1]).join('; ')) + extra, builtIn: { low, mid, high } };
+      document.getElementById('live-result').innerHTML = '';
+      document.getElementById('btn-live').textContent = 'Check live prices';
+      document.getElementById('btn-live').disabled = false;
+      track('estimate_generated', { niche: selectedNiche, service: svc, city: location.trim(), mode, data: { low, mid, high } });
+      if (selectedNiche === 'other') checkLive(true);
+      // Show results
+      document.getElementById('step-form').classList.add('hidden');
+      document.getElementById('step-results').classList.remove('hidden');
+
+      // Only show Find Pros button in consumer mode
+      const findBtn = document.getElementById('btn-find-pros');
+      if (findBtn) findBtn.style.display = mode === 'consumer' ? '' : 'none';
+
+      document.getElementById('result-badge').textContent = mode === 'pro' ? 'COMPETITIVE TARGET' : 'FAIR MARKET RANGE';
+      document.getElementById('result-range').textContent = `Typical range: $${low.toLocaleString()} – $${high.toLocaleString()}`;
+      document.getElementById('result-main').textContent = `$${mid.toLocaleString()}`;
+      document.getElementById('result-label').textContent = mode === 'pro'
+        ? 'Recommended competitive price for your market'
+        : 'Fair estimate for your area right now';
+      // Tax / CAD note (Gap #1 + #5)
+      let taxEl = document.getElementById('tax-note');
+      if (!taxEl) {
+        taxEl = document.createElement('div');
+        taxEl.id = 'tax-note';
+        taxEl.className = 'tax-note';
+        document.getElementById('result-label').after(taxEl);
+      }
+      taxEl.textContent = i18n[currentLang].taxNote;
+      // Show exclusivity only for consumers
+      const excl = document.getElementById('exclusivity-section');
+      if (excl) excl.style.display = mode === 'consumer' ? '' : 'none';
+      phoneVerified = false;
+      photoAttached = false;
+      document.getElementById('intent-verified')?.classList.add('hidden');
+      const photoEl = document.getElementById('photo-upload');
+      if (photoEl) { photoEl.classList.remove('has-file'); document.getElementById('photo-label').textContent = '📷 Add a photo of the space / job (optional but helps pros quote accurately)'; }
+
+
+      document.getElementById('pulse-text').textContent = `Local demand signal: ${demand}`;
+      document.getElementById('pulse-dot').className = 'pulse-dot ' + demandClass;
+
+      document.getElementById('result-explain').innerHTML = explanation;
+
+      document.getElementById('result-factors').innerHTML = 
+        '<h3>What shaped this price</h3>' +
+        factors.map(f => `<div class="factor"><span>${f[0]}</span><span>${f[1]}</span></div>`).join('');
+
+      document.getElementById('result-tips').innerHTML = tips;
+
+      // Quote checker visibility
+      const quoteSection = document.getElementById('quote-check-section');
+      if (mode === 'consumer') {
+        quoteSection.style.display = 'block';
+        document.getElementById('quote-result').className = 'quote-result';
+        document.getElementById('quote-input').value = '';
+      } else {
+        quoteSection.style.display = 'none';
+      }
+    }
+
+    function checkQuote() {
+      const val = parseFloat(document.getElementById('quote-input').value);
+      const el = document.getElementById('quote-result');
+      if (!val || val <= 0) {
+        el.textContent = 'Enter a valid quote amount.';
+        el.className = 'quote-result show high';
+        return;
+      }
+      const lo = liveRange ? liveRange.low : lastLow, hi = liveRange ? liveRange.high : lastHigh;
+      const verdict = val < lo * 0.9 ? 'low' : val > hi * 1.1 ? 'high' : 'fair';
+      track('quote_checked', { niche: lastNiche, service: lastJob ? lastJob.service : '', city: lastLocation, mode, data: { quote: val, low: lo, high: hi, verdict } });
+      if (val < lo * 0.9) {
+        el.textContent = `This quote looks low ($${val.toLocaleString()}). It may be a great deal — or missing scope. Confirm what’s included.`;
+        el.className = 'quote-result show low';
+      } else if (val > hi * 1.1) {
+        el.textContent = `This quote is on the high side ($${val.toLocaleString()}). You may want a second opinion or ask for a clearer breakdown.`;
+        el.className = 'quote-result show high';
+      } else {
+        el.textContent = `This quote ($${val.toLocaleString()}) sits comfortably in the fair local range. Looks reasonable.`;
+        el.className = 'quote-result show good';
+      }
+    }
+
+    function goToFindPros() {
+      setMode('find');
+      setTimeout(() => searchPros(), 50);
+    }
+
+    // ===== PRO PROFILE =====
+    const specialtyOptions = {
+      other: ['Mobile / on-site','Rush jobs','Consultations','Recurring service'],
+      tattoo: ['Fine Line','Realism','Blackwork','Traditional','Neo-Trad','Japanese','Geometric','Lettering','Color','Black & Grey','Custom Design','Cover-ups','Large scale'],
+      painting: ['Interior','Exterior','Condo','Trim & detail','Cabinet painting','Commercial','Color consultation'],
+      cleaning: ['Regular clean','Deep clean','Move-in/out','Airbnb turnover','Eco-friendly','Office'],
+      lawn: ['Mowing','Full service','Fertilizing','Seasonal cleanup','Landscaping','Commercial'],
+      handyman: ['Repairs','Mounting','Assembly','Minor plumbing','Minor electrical','Painting touch-ups'],
+      pressure: ['House wash','Driveway','Soft wash','Deck/fence','Commercial','Graffiti removal'],
+      detailing: ['Exterior','Interior','Full detail','Ceramic coating','Paint correction','Mobile'],
+      photo: ['Portraits','Events','Weddings','Headshots','Product','Real estate']
+    };
+
+    let portfolioSlots = [false,false,false,false,false,false];
+    flushQueue();
+
+    function initProfileForm() {
+      // Load saved profile if any
+      const saved = localStorage.getItem('pricelocal_profile');
+      if (saved) {
+        try {
+          const p = JSON.parse(saved);
+          document.getElementById('pf-name').value = p.name || '';
+          document.getElementById('pf-tagline').value = p.tagline || '';
+          document.getElementById('pf-bio').value = p.bio || '';
+          document.getElementById('pf-other').value = p.customService || '';
+          document.getElementById('pf-city').value = p.city || '';
+          document.getElementById('pf-area').value = p.area || '';
+          // Multi-service selection
+          const svcList = p.services || (p.niche ? [p.niche] : ['tattoo']);
+          document.querySelectorAll('#pf-services .chip').forEach(c => {
+            const on = svcList.includes(c.dataset.service);
+            c.classList.toggle('selected', on);
+          });
+          const otherWrap = document.getElementById('pf-other-wrap');
+          if (otherWrap) otherWrap.classList.toggle('hidden', !svcList.includes('other'));
+          document.getElementById('pf-price-min').value = p.priceMin || '';
+          document.getElementById('pf-price-max').value = p.priceMax || '';
+          document.getElementById('pf-price-notes').value = p.priceNotes || '';
+          document.getElementById('pf-status').value = p.status || 'open';
+          document.getElementById('pf-response').value = p.response || 'Within 24 hours';
+          document.getElementById('pf-years').value = p.years || '3';
+          document.getElementById('pf-languages').value = p.languages || '';
+          document.getElementById('pf-instagram').value = p.instagram || '';
+          document.getElementById('pf-website').value = p.website || '';
+          document.getElementById('pf-booking').value = p.booking || '';
+          document.getElementById('pf-policy').value = p.policy || '';
+          setSwitch('pf-licensed', p.licensed);
+          setSwitch('pf-wsib', p.wsib);
+          setSwitch('pf-insured', p.insured);
+          setSwitch('pf-bgcheck', p.bgcheck);
+          setSwitch('pf-mobile', p.mobile);
+          if (document.getElementById('pf-license-detail')) document.getElementById('pf-license-detail').value = p.licenseDetail || '';
+          if (document.getElementById('pf-province')) document.getElementById('pf-province').value = p.province || '';
+          document.getElementById('pf-license-wrap')?.classList.toggle('hidden', !p.licensed);
+          portfolioSlots = p.portfolio || [false,false,false,false,false,false];
+          renderPortfolioSlots();
+          renderSpecialtyChips(p.niche || 'tattoo', p.specialties || []);
+          if (p.name) renderProfilePreview(p);
+        } catch(e) {}
+      } else {
+        renderSpecialtyChips('tattoo', []);
+        portfolioSlots = [false,false,false,false,false,false];
+        renderPortfolioSlots();
+      }
+
+      // Specialty chips: use first selected service as guide, or tattoo default
+      const firstSvc = (document.querySelector('#pf-services .chip.selected') || {}).dataset?.service || 'tattoo';
+      // Keep existing specialty rendering; user can still add customs
+
+      // When service chips change, refresh specialty suggestions lightly
+      document.querySelectorAll('#pf-services .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          setTimeout(() => {
+            const selected = [...document.querySelectorAll('#pf-services .chip.selected')].map(c => c.dataset.service);
+            const guide = selected[0] || 'tattoo';
+            const customs = [...document.querySelectorAll('#pf-specialties .chip[data-custom="1"]')].map(c => c.dataset.val);
+            const current = [...document.querySelectorAll('#pf-specialties .chip.selected')].map(c => c.dataset.val);
+            renderSpecialtyChips(guide, [...new Set([...current, ...customs])]);
+          }, 10);
+        });
+      });
+
+      // Allow Enter key to add custom service
+      const customInput = document.getElementById('pf-custom-service');
+      if (customInput) {
+        customInput.onkeydown = function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); addCustomService(); }
+        };
+      }
+    }
+
+    let customServices = [];
+
+    function renderSpecialtyChips(niche, selected) {
+      const opts = specialtyOptions[niche] || [];
+      const container = document.getElementById('pf-specialties');
+      // Built-in options
+      let html = opts.map(s => {
+        const isOn = selected.includes(s);
+        return `<button type="button" class="chip ${isOn ? 'selected' : ''}" data-val="${s}" data-custom="0" onclick="this.classList.toggle('selected')">${s}</button>`;
+      }).join('');
+      // Custom services (always selected, removable)
+      const customs = selected.filter(s => !opts.includes(s));
+      customServices = customs;
+      html += customs.map(s => {
+        return `<button type="button" class="chip selected" data-val="${s}" data-custom="1" onclick="removeCustomService(this)">${s} ×</button>`;
+      }).join('');
+      container.innerHTML = html;
+    }
+
+    function addCustomService() {
+      const input = document.getElementById('pf-custom-service');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      // Avoid duplicates
+      const existing = [...document.querySelectorAll('#pf-specialties .chip')].map(c => c.dataset.val.toLowerCase());
+      if (existing.includes(val.toLowerCase())) {
+        input.value = '';
+        return;
+      }
+      const container = document.getElementById('pf-specialties');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip selected';
+      btn.dataset.val = val;
+      btn.dataset.custom = '1';
+      btn.textContent = val + ' ×';
+      btn.onclick = function() { removeCustomService(this); };
+      container.appendChild(btn);
+      customServices.push(val);
+      input.value = '';
+      input.focus();
+    }
+
+    function removeCustomService(btn) {
+      const val = btn.dataset.val;
+      customServices = customServices.filter(s => s !== val);
+      btn.remove();
+    }
+
+    function toggleSwitch(btn) {
+      btn.classList.toggle('on');
+    }
+    function setSwitch(id, on) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('on', !!on);
+    }
+    function getSwitch(id) {
+      const el = document.getElementById(id);
+      return el ? el.classList.contains('on') : false;
+    }
+
+    function togglePortfolioSlot(i) {
+      portfolioSlots[i] = !portfolioSlots[i];
+      renderPortfolioSlots();
+    }
+    function renderPortfolioSlots() {
+      document.querySelectorAll('#pf-portfolio .portfolio-slot').forEach((el, i) => {
+        if (portfolioSlots[i]) {
+          el.classList.add('filled');
+          el.textContent = 'Work ' + (i+1);
+        } else {
+          el.classList.remove('filled');
+          el.textContent = '+ Add work';
+        }
+      });
+    }
+
+    function saveProfile() {
+      const specialties = [...document.querySelectorAll('#pf-specialties .chip.selected')].map(c => c.dataset.val);
+      const services = [...document.querySelectorAll('#pf-services .chip.selected')].map(c => c.dataset.service);
+      const profile = {
+        name: document.getElementById('pf-name').value.trim(),
+        tagline: document.getElementById('pf-tagline').value.trim(),
+        bio: document.getElementById('pf-bio').value.trim(),
+        niche: services[0] || 'other',
+        services: services.length ? services : ['other'],
+        customService: document.getElementById('pf-other').value.trim(),
+        city: document.getElementById('pf-city').value.trim(),
+        area: document.getElementById('pf-area').value.trim(),
+        priceMin: parseFloat(document.getElementById('pf-price-min').value) || 0,
+        priceMax: parseFloat(document.getElementById('pf-price-max').value) || 0,
+        priceNotes: document.getElementById('pf-price-notes').value.trim(),
+        status: document.getElementById('pf-status').value,
+        response: document.getElementById('pf-response').value,
+        years: document.getElementById('pf-years').value,
+        languages: document.getElementById('pf-languages').value.trim(),
+        instagram: document.getElementById('pf-instagram').value.trim(),
+        website: document.getElementById('pf-website').value.trim(),
+        booking: document.getElementById('pf-booking').value.trim(),
+        policy: document.getElementById('pf-policy').value.trim(),
+        licensed: getSwitch('pf-licensed'),
+        licenseDetail: (document.getElementById('pf-license-detail')?.value || '').trim(),
+        wsib: getSwitch('pf-wsib'),
+        insured: getSwitch('pf-insured'),
+        bgcheck: getSwitch('pf-bgcheck'),
+        mobile: getSwitch('pf-mobile'),
+        province: (document.getElementById('pf-province')?.value || '').trim(),
+        portfolio: portfolioSlots,
+        specialties,
+        rating: 5.0,
+        reviews: 0,
+        isUser: true
+      };
+
+      if (!profile.name) {
+        alert('Please enter a business or artist name.');
+        return;
+      }
+
+      if (!profile.services || profile.services.length === 0) {
+        alert('Please select at least one service you offer.');
+        return;
+      }
+
+      if (profile.services.includes('other') && !profile.customService) {
+        alert('Please enter your custom service name.');
+        return;
+      }
+
+      localStorage.setItem('pricelocal_profile', JSON.stringify(profile));
+      track('profile_saved', { niche: profile.niche, service: profile.niche === 'other' ? profile.customService : (baseData[profile.niche] || {}).name, city: profile.city, mode: 'pro', data: { priceMin: profile.priceMin, priceMax: profile.priceMax, years: profile.years, status: profile.status } });
+      renderProfilePreview(profile);
+      document.getElementById('profile-preview-wrap').classList.remove('hidden');
+    }
+
+    function renderProfilePreview(p) {
+      const statusClass = p.status === 'open' ? 'status-open' : p.status === 'waitlist' ? 'status-waitlist' : 'status-closed';
+      const statusLabel = p.status === 'open' ? 'Accepting clients' : p.status === 'waitlist' ? 'Waitlist' : 'Books closed';
+      const initials = p.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+      const trust = [];
+      if (p.licensed) trust.push(p.licenseDetail || 'Licensed / Red Seal');
+      if (p.wsib) trust.push('WSIB/WCB');
+      if (p.insured) trust.push('Insured');
+      if (p.bgcheck) trust.push('Background checked');
+      if (p.mobile) trust.push('Mobile');
+      if (p.province) trust.push(p.province);
+
+      document.getElementById('profile-preview').innerHTML = `
+        <div class="preview-header">
+          <div class="preview-avatar">${initials}</div>
+          <div>
+            <div style="font-weight:700;font-size:1.1rem;">${p.name}</div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">${p.tagline || ((p.services||[p.niche]).map(s => s === 'other' ? (p.customService || 'Custom') : (baseData[s]||{}).name || s).join(' · '))}</div>
+            <div style="margin-top:6px;"><span class="status-pill ${statusClass}">${statusLabel}</span></div>
+          </div>
+        </div>
+        <div style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;">${p.city}${p.area ? ' · ' + p.area : ''} · ${p.years === '11' ? '10+' : p.years === '1' ? '1–2' : p.years === '3' ? '3–5' : '6–10'} yrs</div>
+        ${p.bio ? `<div style="font-size:0.9rem;margin-bottom:12px;line-height:1.5;">${p.bio}</div>` : ''}
+        <div class="provider-tags">
+          ${(p.specialties || []).map(t => `<span class="provider-tag">${t}</span>`).join('')}
+        </div>
+        <div style="margin:12px 0;font-weight:700;color:#34d399;">
+          ${p.priceMin || p.priceMax ? '$' + (p.priceMin || 0) + (p.priceMax ? '–$' + p.priceMax : '+') : 'Price on request'}
+          ${p.priceNotes ? `<span style="font-weight:400;color:var(--text-muted);font-size:0.82rem;"> · ${p.priceNotes}</span>` : ''}
+        </div>
+        ${trust.length ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">${trust.join(' · ')}</div>` : ''}
+        <div style="font-size:0.82rem;color:var(--text-muted);">Responds: ${p.response}${p.instagram ? ' · ' + p.instagram : ''}</div>
+        ${p.portfolio && p.portfolio.some(Boolean) ? `<div style="margin-top:12px;font-size:0.82rem;color:#a5b4fc;">${p.portfolio.filter(Boolean).length} portfolio pieces featured</div>` : ''}
+      `;
+      document.getElementById('profile-preview-wrap').classList.remove('hidden');
+    }
+
+    function searchPros() {
+      const niche = document.getElementById('find-niche').value;
+      const location = (document.getElementById('find-location').value || '').toLowerCase().trim();
+      const minBudget = parseFloat(document.getElementById('find-min').value) || 0;
+      const maxBudget = parseFloat(document.getElementById('find-max').value) || Infinity;
+
+      const matchesService = (p) => {
+        const list = p.services || (p.niche ? [p.niche] : []);
+        return list.includes(niche);
+      };
+
+      let results = providers.filter(matchesService).map(p => ({...p}));
+
+      // Include user's saved profile if any of their services match
+      try {
+        const saved = localStorage.getItem('pricelocal_profile');
+        if (saved) {
+          const up = JSON.parse(saved);
+          const userServices = up.services || (up.niche ? [up.niche] : []);
+          if (up.name && userServices.includes(niche)) {
+            results.unshift({
+              id: 'user',
+              niche: up.niche || userServices[0],
+              services: userServices,
+              name: up.name,
+              city: up.city || 'Your area',
+              rating: up.rating || 5.0,
+              reviews: up.reviews || 0,
+              priceMin: up.priceMin || 0,
+              priceMax: up.priceMax || 99999,
+              tags: up.specialties || [],
+              bio: up.bio || up.tagline || '',
+              isUser: true,
+              service: up.customService,
+              status: up.status,
+              licensed: up.licensed,
+              wsib: up.wsib,
+              insured: up.insured,
+              licenseDetail: up.licenseDetail,
+              province: up.province
+            });
+          }
+        }
+      } catch(e) {}
+
+      if (niche === 'other') {
+        const kw = (document.getElementById('find-other').value || '').toLowerCase().trim();
+        if (kw) results = results.filter(p => [p.service, p.name, p.bio, ...(p.tags || [])].join(' ').toLowerCase().includes(kw));
+      }
+
+      // Location filter (soft match)
+      if (location) {
+        results = results.filter(p => (p.city || '').toLowerCase().includes(location) || location.includes((p.city || '').toLowerCase()) || p.isUser);
+      }
+
+      // Price range overlap
+      results = results.filter(p => (p.priceMax || 0) >= minBudget && (p.priceMin || 0) <= maxBudget);
+
+      // Sort by rating (user profile first)
+      results.sort((a, b) => (b.isUser ? 100 : 0) + b.rating - ((a.isUser ? 100 : 0) + a.rating));
+
+      track('pro_search', { niche, service: niche === 'other' ? (document.getElementById('find-other').value || '') : (baseData[niche] || {}).name, city: location, mode: 'find', data: { min: minBudget, max: isFinite(maxBudget) ? maxBudget : 0, results: results.length } });
+      const container = document.getElementById('find-results');
+
+      if (results.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <strong>No pros found</strong>
+            <p>Try widening your budget or changing the location. More providers will appear as the platform grows.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `<p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">${results.length} professional${results.length > 1 ? 's' : ''} in range</p>` +
+        results.map(p => `
+          <div class="provider-card">
+            <div class="provider-header">
+              <div>
+                <div class="provider-name">${p.name}${p.isUser ? ' <span style="font-size:0.72rem;color:#a5b4fc;font-weight:600;">(Your profile)</span>' : ''}</div>
+                <div class="provider-meta">${(p.services && p.services.length > 1) ? p.services.map(s => (baseData[s]||{}).name || s).filter(Boolean).join(', ') + ' · ' : (p.service ? esc(p.service) + ' · ' : '')}${p.city} · <span class="rating">★ ${p.rating}</span> (${p.reviews})</div>
+              </div>
+              <div class="provider-price">$${p.priceMin}–$${p.priceMax === 99999 ? '…' : p.priceMax}</div>
+            </div>
+            <div class="provider-tags">
+              ${(p.tags || []).map(t => `<span class="provider-tag">${t}</span>`).join('')}
+            </div>
+            <div class="provider-bio">${p.bio || ''}</div>
+            <div style="margin-bottom:10px;">
+              ${p.licensed || p.wsib || p.insured ? `
+                ${p.licensed ? '<span class="credential-badge">✓ Licensed</span>' : ''}
+                ${p.wsib ? '<span class="credential-badge">✓ WSIB/WCB</span>' : ''}
+                ${p.insured ? '<span class="credential-badge">✓ Insured</span>' : ''}
+              ` : (p.isUser ? '' : '<span class="credential-badge warn">Credentials not listed</span>')}
+            </div>
+            <div class="provider-actions">
+              <button class="btn" onclick="alert('${p.isUser ? 'This is your profile.' : 'Contact request sent (demo). In the full version this would notify the pro.'}')">${p.isUser ? 'Edit Profile' : 'Request Quote'}</button>
+              <button class="btn btn-secondary" onclick="${p.isUser ? "setMode('profile')" : "alert('Saved (demo).')"}">${p.isUser ? 'Edit' : 'Save'}</button>
+            </div>
+          </div>
+        `).join('');
+    }
+  </script>
+
+  <script>
+
+    // ===== Language + Canada-first features =====
+    let currentLang = 'en';
+    let phoneVerified = false;
+    let photoAttached = false;
+
+    const i18n = {
+      en: {
+        tagline: "Location-based pricing so pros stay competitive and customers know what’s fair.",
+        whatPricing: "What are you pricing?",
+        selectService: "Select a service to get a local estimate.",
+        getEstimate: "Get Estimate",
+        back: "Back",
+        findPros: "Find Pros in This Range",
+        newEstimate: "New Estimate",
+        fairRange: "FAIR MARKET RANGE",
+        competitive: "COMPETITIVE TARGET",
+        taxNote: "Estimates in CAD. HST/GST is usually extra unless the pro includes it."
+      },
+      fr: {
+        tagline: "Tarification locale pour que les pros restent compétitifs et que les clients connaissent un prix juste.",
+        whatPricing: "Que voulez-vous tarifer ?",
+        selectService: "Choisissez un service pour une estimation locale.",
+        getEstimate: "Obtenir une estimation",
+        back: "Retour",
+        findPros: "Trouver des pros dans cette fourchette",
+        newEstimate: "Nouvelle estimation",
+        fairRange: "FOURCHETTE DU MARCHÉ",
+        competitive: "CIBLE CONCURRENTIELLE",
+        taxNote: "Estimations en $ CA. La TVH/TPS s’ajoute habituellement sauf si le pro l’inclut."
+      }
+    };
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-fr').classList.toggle('active', lang === 'fr');
+      document.documentElement.lang = lang;
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      // Soft update common buttons if present
+      const nicheH = document.querySelector('#step-niche h2');
+      if (nicheH) nicheH.textContent = t.whatPricing;
+      const nicheSub = document.querySelector('#step-niche .subtitle');
+      if (nicheSub) nicheSub.textContent = t.selectService;
+    }
+
+    function demoVerifyPhone() {
+      const phone = (document.getElementById('intent-phone')?.value || '').trim();
+      if (phone.length < 10) {
+        alert(currentLang === 'fr' ? 'Entrez un numéro valide (démo).' : 'Enter a valid phone number (demo).');
+        return;
+      }
+      phoneVerified = true;
+      document.getElementById('intent-verified')?.classList.remove('hidden');
+      track('intent_verified', { niche: lastNiche, city: lastLocation, mode: 'consumer', data: { method: 'phone_demo' } });
+    }
+
+    function demoPhotoUpload() {
+      photoAttached = !photoAttached;
+      const el = document.getElementById('photo-upload');
+      const lab = document.getElementById('photo-label');
+      if (photoAttached) {
+        el.classList.add('has-file');
+        lab.textContent = currentLang === 'fr' ? '✓ Photo jointe (démo)' : '✓ Photo attached (demo)';
+      } else {
+        el.classList.remove('has-file');
+        lab.textContent = currentLang === 'fr'
+          ? '📷 Ajoutez une photo de l’espace / du travail (optionnel)'
+          : '📷 Add a photo of the space / job (optional but helps pros quote accurately)';
+      }
+    }
+
+    // Hook licensed switch to show licence detail field
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.id === 'pf-licensed') {
+        setTimeout(() => {
+          const on = document.getElementById('pf-licensed')?.classList.contains('on');
+          document.getElementById('pf-license-wrap')?.classList.toggle('hidden', !on);
+        }, 0);
+      }
+    });
+
+
+    // ===== Dynamic background =====
+    (function () {
+      const c = document.getElementById('bg-canvas');
+      const ctx = c.getContext('2d');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const themes = { consumer: [99,102,241], pro: [168,85,247], find: [20,184,166], profile: [168,85,247] };
+      let cur = themes.consumer.slice(), target = themes.consumer;
+      let w, h, pts = [], boost = 0, t = 0;
+      const mouse = { x: -9999, y: -9999 };
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        c.width = w * dpr; c.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const n = Math.round(Math.min(70, (w * h) / 18000));
+        pts = Array.from({ length: n }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.6 + 0.8
+        }));
+        if (reduce) frame();
+      }
+
+      const rgba = (a) => `rgba(${cur[0]|0},${cur[1]|0},${cur[2]|0},${a})`;
+
+      function frame() {
+        t += 0.004;
+        for (let i = 0; i < 3; i++) cur[i] += (target[i] - cur[i]) * 0.04;
+        boost *= 0.96;
+        ctx.clearRect(0, 0, w, h);
+
+        // soft drifting glows
+        const blobs = [
+          [0.25 + Math.sin(t * 1.1) * 0.15, 0.2 + Math.cos(t * 0.9) * 0.12, 0.55],
+          [0.8 + Math.cos(t * 0.8) * 0.12, 0.45 + Math.sin(t * 1.2) * 0.2, 0.5],
+          [0.45 + Math.sin(t * 0.7 + 2) * 0.2, 0.9 + Math.cos(t) * 0.08, 0.6]
+        ];
+        blobs.forEach(([bx, by, br], i) => {
+          const R = Math.max(w, h) * br;
+          const g = ctx.createRadialGradient(bx * w, by * h, 0, bx * w, by * h, R);
+          g.addColorStop(0, rgba(i === 1 ? 0.13 : 0.16));
+          g.addColorStop(1, rgba(0));
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+
+        // network of points
+        const speed = 1 + boost * 4;
+        for (const p of pts) {
+          p.x += p.vx * speed; p.y += p.vy * speed;
+          if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+          const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+          if (d2 < 22500 && d2 > 1) { const f = (1 - Math.sqrt(d2) / 150) * 0.6; p.x += (dx / Math.sqrt(d2)) * f; p.y += (dy / Math.sqrt(d2)) * f; }
+        }
+        const maxD = 130;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          for (let j = i + 1; j < pts.length; j++) {
+            const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
+            if (d < maxD) {
+              ctx.strokeStyle = rgba((1 - d / maxD) * (0.22 + boost * 0.4));
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = rgba(0.55 + boost * 0.4);
+          ctx.beginPath(); ctx.arc(a.x, a.y, a.r + boost * 1.2, 0, 6.2832); ctx.fill();
+        }
+        if (!reduce) requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+      window.setBgTheme = (m) => { target = themes[m] || themes.consumer; if (reduce) { cur = target.slice(); frame(); } };
+      window.bgPulse = () => { boost = 1; };
+
+      resize();
+      if (!reduce) requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
